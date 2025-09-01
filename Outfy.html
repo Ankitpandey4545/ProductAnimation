@@ -1,0 +1,178 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Football in 3 Layer Square</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: #111;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    .container {
+      position: relative;
+      width: 400px;
+      height: 400px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Three square layers */
+    .square {
+      position: absolute;
+      border: 2px solid rgba(255,255,255,0.5);
+      box-shadow: 0 0 15px rgba(255,255,255,0.3);
+    }
+
+    .square.one {
+      width: 100%;
+      height: 100%;
+    }
+
+    .square.two {
+      width: 75%;
+      height: 75%;
+    }
+
+    .square.three {
+      width: 50%;
+      height: 50%;
+    }
+
+    /* Product inside */
+    .product {
+      position: relative;
+      z-index: 2;
+      width: 150px;
+      height: 150px;
+    }
+
+    .product img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 20px rgba(255,255,255,0.8));
+    }
+
+    /* Controls */
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      background: #ff5722;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #e64a19;
+    }
+
+    input[type=range] {
+      width: 120px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="square one"></div>
+    <div class="square two"></div>
+    <div class="square three"></div>
+    <div class="product">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/d/d3/Soccerball.svg" alt="Football" />
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="playPause">⏸ Pause</button>
+    <button id="restart">⏭ Next</button>
+    <button id="soundToggle">🔊 Sound On</button>
+    <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="1">
+  </div>
+
+  <!-- Background sound -->
+  <audio id="bgSound" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const product = document.querySelector(".product");
+    const bgSound = document.getElementById("bgSound");
+    const soundToggle = document.getElementById("soundToggle");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const playPauseBtn = document.getElementById("playPause");
+    const restartBtn = document.getElementById("restart");
+
+    // Timeline for animation
+    let tl = gsap.timeline({ repeat: -1, defaults: { ease: "linear" } });
+    tl.to(".one", { rotation: 360, duration: 10, repeat: -1 }, 0);
+    tl.to(".two", { rotation: -360, duration: 12, repeat: -1 }, 0);
+    tl.to(".three", { rotation: 360, duration: 14, repeat: -1 }, 0);
+    tl.to(".product", { scale: 1.2, duration: 1, yoyo: true, repeat: -1, ease: "power1.inOut" }, 0);
+
+    // Sound
+    let soundOn = true;
+    bgSound.volume = 1;
+    bgSound.play();
+
+    soundToggle.addEventListener("click", () => {
+      soundOn = !soundOn;
+      if (soundOn) {
+        bgSound.play();
+        soundToggle.textContent = "🔊 Sound On";
+      } else {
+        bgSound.pause();
+        soundToggle.textContent = "🔇 Sound Off";
+      }
+    });
+
+    // Volume control
+    volumeSlider.addEventListener("input", (e) => {
+      bgSound.volume = e.target.value;
+    });
+
+    // Play / Pause
+    let isPlaying = true;
+    playPauseBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        tl.pause();
+        bgSound.pause();
+        playPauseBtn.textContent = "▶ Play";
+      } else {
+        tl.play();
+        if (soundOn) bgSound.play();
+        playPauseBtn.textContent = "⏸ Pause";
+      }
+      isPlaying = !isPlaying;
+    });
+
+    // Restart / Next
+    restartBtn.addEventListener("click", () => {
+      tl.restart();
+      if (soundOn) {
+        bgSound.currentTime = 0;
+        bgSound.play();
+      }
+    });
+  </script>
+</body>
+</html>
